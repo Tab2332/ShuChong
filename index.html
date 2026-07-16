@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>书虫阅读器</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="mobile-library">
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" aria-label="书架">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div>
+            <h1>书虫阅读器</h1>
+            <p id="libraryMeta">正在读取书库</p>
+          </div>
+        </div>
+
+        <label class="search-box">
+          <span>搜索</span>
+          <input id="searchInput" type="search" placeholder="书名或等级" autocomplete="off" />
+        </label>
+
+        <div class="level-filter" id="levelFilter" aria-label="等级筛选"></div>
+        <div class="book-list" id="bookList"></div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="bookLevel">选择一本书</p>
+            <h2 id="bookTitle">从左侧书架开始</h2>
+          </div>
+          <div class="toolbar" role="toolbar" aria-label="阅读工具">
+            <button class="icon-button" id="decreaseFont" title="减小字号" aria-label="减小字号">A-</button>
+            <button class="icon-button" id="increaseFont" title="增大字号" aria-label="增大字号">A+</button>
+            <button class="icon-button" id="themeToggle" title="切换主题" aria-label="切换主题">◐</button>
+          </div>
+        </header>
+
+        <nav class="tabs" aria-label="功能切换">
+          <button class="tab is-active" data-tab="read">阅读</button>
+          <button class="tab" data-tab="study">精读</button>
+          <button class="tab" data-tab="exercise">练习</button>
+          <button class="tab" data-tab="words">生词</button>
+        </nav>
+
+        <section class="reader-layout">
+          <div class="reader-main">
+            <div id="emptyState" class="empty-state">
+              <h3>先选一本书</h3>
+              <p>已识别的书会显示在左侧。阅读模式保持干净，精读模式可以选中单词或句子后翻译、收藏。</p>
+            </div>
+
+            <article id="readerText" class="reader-text" hidden></article>
+            <article id="exerciseText" class="exercise-text" hidden></article>
+            <section id="wordPanel" class="word-panel" hidden></section>
+          </div>
+
+          <aside class="info-panel" aria-label="当前信息">
+            <section>
+              <h3>阅读进度</h3>
+              <div class="progress-track"><span id="progressBar"></span></div>
+              <p id="progressText">还没有开始</p>
+            </section>
+            <section>
+              <h3>当前书籍</h3>
+              <dl class="stats">
+                <div><dt>页数</dt><dd id="statPages">-</dd></div>
+                <div><dt>正文</dt><dd id="statStory">-</dd></div>
+                <div><dt>练习</dt><dd id="statExercise">-</dd></div>
+                <div><dt>收藏</dt><dd id="statWords">0</dd></div>
+              </dl>
+            </section>
+            <section>
+              <h3>翻译缓存</h3>
+              <p id="cacheMeta">选择文本后点击翻译。</p>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div id="selectionMenu" class="selection-menu" hidden>
+      <div class="selection-preview" id="selectionPreview"></div>
+      <div class="selection-actions">
+        <button id="translateBtn">翻译</button>
+        <button id="saveWordBtn">收藏</button>
+      </div>
+    </div>
+
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="手机底部导航">
+      <button class="mobile-nav-item is-active" data-mobile-dest="library" aria-label="书架">
+        <span class="nav-icon nav-icon-home"></span>
+        <span>书架</span>
+      </button>
+      <button class="mobile-nav-item" data-mobile-dest="read" aria-label="阅读">
+        <span class="nav-icon nav-icon-read"></span>
+        <span>阅读</span>
+      </button>
+      <button class="mobile-nav-item" data-mobile-dest="exercise" aria-label="练习">
+        <span class="nav-icon nav-icon-grid"></span>
+        <span>练习</span>
+      </button>
+      <button class="mobile-nav-item" data-mobile-dest="words" aria-label="我的">
+        <span class="nav-icon nav-icon-user"></span>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <div class="mobile-reader-controls" id="mobileReaderControls" hidden>
+      <div class="mobile-progress-row">
+        <button id="mobilePrev">上一章</button>
+        <div class="mobile-progress-track"><span id="mobileProgressBar"></span></div>
+        <button id="mobileNext">下一章</button>
+      </div>
+      <div class="mobile-tool-row">
+        <button data-mobile-tool="catalog" aria-label="目录">
+          <span class="nav-icon nav-icon-list"></span>
+          <span>目录</span>
+        </button>
+        <button data-mobile-tool="theme" aria-label="日间">
+          <span class="nav-icon nav-icon-sun"></span>
+          <span id="mobileThemeLabel">日间</span>
+        </button>
+        <button data-mobile-tool="settings" aria-label="设置">
+          <span class="nav-icon nav-icon-gear"></span>
+          <span>设置</span>
+        </button>
+        <button data-mobile-tool="more" aria-label="更多">
+          <span class="nav-icon nav-icon-more"></span>
+          <span>更多</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
