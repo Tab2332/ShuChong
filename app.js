@@ -152,7 +152,7 @@ function renderActiveTab() {
 }
 
 function renderReader() {
-  const text = state.activeBook.data.sections.storyText || "";
+  const text = getStoryText(state.activeBook);
   const paragraphs = splitParagraphs(text);
   const content =
     state.activeTab === "study"
@@ -178,7 +178,7 @@ function renderTranslationBox() {
 }
 
 function renderExercises() {
-  const text = state.activeBook.data.sections.exerciseText || "";
+  const text = getExerciseText(state.activeBook);
   if (!text.trim()) {
     els.exerciseText.innerHTML = `<div class="empty-state"><h3>这本暂时没有练习题</h3><p>后续可以用 AI 根据正文生成自测题。</p></div>`;
     return;
@@ -234,7 +234,29 @@ function splitParagraphs(text) {
     .replace(/\s+(?=(?:Chapter\s+\d+|\d+\s+[A-Z]))/g, "\n\n")
     .split(/\n{2,}/)
     .map((part) => part.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap(splitLongParagraph);
+}
+
+function splitLongParagraph(text) {
+  if (text.length <= 520) return [text];
+
+  const sentences = text.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g) || [text];
+  const paragraphs = [];
+  let current = "";
+
+  for (const sentence of sentences) {
+    const next = `${current}${current ? " " : ""}${sentence.trim()}`.trim();
+    if (current && next.length > 380) {
+      paragraphs.push(current);
+      current = sentence.trim();
+    } else {
+      current = next;
+    }
+  }
+
+  if (current) paragraphs.push(current);
+  return paragraphs;
 }
 
 function wrapWords(text) {
@@ -244,8 +266,8 @@ function wrapWords(text) {
 function updateStats() {
   if (!state.activeBook) return;
   const book = state.activeBook;
-  const storyChars = book.data.sections.storyText?.length || 0;
-  const exerciseChars = book.data.sections.exerciseText?.length || 0;
+  const storyChars = getStoryText(book).length;
+  const exerciseChars = getExerciseText(book).length;
   const favorites = getBookFavorites(book.id);
   const cachedCount = Object.keys(state.translations).filter((key) => key.startsWith(`${book.id}:`)).length;
 
@@ -341,7 +363,7 @@ async function translateSelectedText() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       selection: state.selectedText,
-      context: state.activeBook.data.sections.storyText,
+      context: getStoryText(state.activeBook),
       bookTitle: state.activeBook.title,
     }),
   });
@@ -389,7 +411,7 @@ function saveSelectedWord() {
 
 function getSelectionContext() {
   if (!state.activeBook || !state.selectedText) return "";
-  const text = state.activeBook.data.sections.storyText || "";
+  const text = getStoryText(state.activeBook);
   const index = text.toLowerCase().indexOf(state.selectedText.toLowerCase());
   if (index < 0) return "";
   return text.slice(Math.max(0, index - 80), index + state.selectedText.length + 80).replace(/\s+/g, " ").trim();
@@ -449,6 +471,14 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function getStoryText(book) {
+  return book?.data?.sections?.aiRepaired?.storyText || book?.data?.sections?.storyText || "";
+}
+
+function getExerciseText(book) {
+  return book?.data?.sections?.aiRepaired?.exerciseText || book?.data?.sections?.exerciseText || "";
 }
 
 els.levelFilter.addEventListener("click", (event) => {

@@ -739,7 +739,7 @@ button:hover {
 
   .book-list {
     display: grid;
-    gap: 12px;
+    gap: 8px;
     max-height: none;
     overflow: visible;
     padding: 4px 0 0;
@@ -747,45 +747,47 @@ button:hover {
 
   .book-item {
     border: 0;
-    border-radius: 18px;
+    border-radius: 12px;
     background: #202020;
-    padding: 16px;
-    min-height: 96px;
+    padding: 0 14px;
+    min-height: 52px;
     display: grid;
-    grid-template-columns: 54px minmax(0, 1fr);
-    column-gap: 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
     align-items: center;
     box-shadow: none;
   }
 
   .book-item::before {
     content: attr(data-level-label);
-    width: 54px;
-    height: 72px;
-    border-radius: 6px;
-    background: linear-gradient(145deg, #364a46, #8b5a36);
+    min-width: 42px;
+    height: 26px;
+    border-radius: 999px;
+    background: #303a35;
     color: #f2f2f2;
     display: grid;
     place-items: center;
-    font-size: 14px;
+    padding: 0 9px;
+    font-size: 13px;
     font-weight: 700;
   }
 
   .book-item strong {
     color: #dcdcdc;
-    font-size: 19px;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    font-size: 17px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .book-item span {
-    color: #8f8f8f;
-    font-size: 14px;
-    line-height: 1.5;
+    display: none;
   }
 
   .book-item.is-active {
     outline: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    background: #252525;
   }
 
   .main-panel {

@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "repair": "node scripts/local-repair-books.mjs",
+    "repair:ai": "node scripts/repair-books.mjs"
   }
 }
