@@ -10,12 +10,12 @@
     "storyText": "When the lights are green, drive fast. I'm watching you. Don't be clever. Go left and then right. Left here, fast... then right next to the hospital. What do you want? I've got some money, but not very much. Take it. I don't want your money. I... Screech! Oh no! Get out of the way. 0 1180 Screech! Crash! Ow! Clonk! Don't shoot! We're driving too fast. Can we drive slowly? Quiet! 0K. Just drive... carefully. Ow! What's happening? He has a gun! I don't understand. Am I dreaming? At the roundabout turn right. The taxi driver drives very carefully now. 0K. I must keep calm. Everything's 0K. He can't see me here. 3",
     "exerciseText": "",
     "aiRepaired": {
-      "storyText": "When the lights are green, drive fast. I'm watching you. Don't be clever. Go left and then right. Left here, fast... then right next to the hospital. What do you want? I've got some money, but not very much. Take it. I don't want your money. I... Screech! Oh no! Get out of the way. 0 1180 Screech! Crash! Ow! Clonk! Don't shoot! We're driving too fast.\n\nCan we drive slowly? Quiet! OK. Just drive... carefully. Ow! What's happening? He has a gun! I don't understand. Am I dreaming? At the roundabout turn right. The taxi driver drives very carefully now. OK. I must keep calm. Everything's OK. He can't see me here. 3",
+      "storyText": "When the lights are green, drive fast. I'm watching you. Don't be clever. Go left and then right. Left here, fast... then right next to the hospital.\nWhat do you want? I've got some money, but not very much. Take it.\nI don't want your money.\nI...\nScreech! Oh no! Get out of the way.\nScreech! Crash! Ow! Clonk!\nDon't shoot! We're driving too fast.\n\nCan we drive slowly?\nQuiet!\nOK. Just drive... carefully.\nOw! What's happening? He has a gun! I don't understand. Am I dreaming?\nAt the roundabout turn right.\nThe taxi driver drives very carefully now.\nOK. I must keep calm. Everything's OK. He can't see me here.",
       "exerciseText": "",
-      "generatedAt": "2026-07-17T14:25:08.439Z",
-      "method": "local-rules",
-      "storyPages": 1,
-      "exercisePages": 0
+      "generatedAt": "2026-07-18T09:29:29.206Z",
+      "method": "siliconflow-ai",
+      "model": "zai-org/GLM-5.2",
+      "chunkCount": 1
     }
   },
   "pages": [
