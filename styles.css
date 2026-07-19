@@ -264,8 +264,24 @@ button:hover {
 }
 
 .reader-text.study-mode .word {
-  border-bottom: 1px dotted color-mix(in srgb, var(--accent) 70%, transparent);
-  cursor: text;
+  display: inline-block;
+  margin: 0 1px 4px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-bottom-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.45;
+  user-select: none;
+}
+
+.reader-text.study-mode .word:hover,
+.reader-text.study-mode .word:focus-visible,
+.reader-text.study-mode .word.is-selected {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent-strong);
+  outline: none;
 }
 
 .para {
@@ -895,7 +911,22 @@ button:hover {
   }
 
   .reader-text.study-mode .word {
+    margin: 0 2px 7px;
+    padding: 1px 5px;
+    border-radius: 7px;
+    border-color: rgba(216, 111, 47, 0.2);
     border-bottom-color: rgba(216, 111, 47, 0.75);
+    background: rgba(255, 255, 255, 0.025);
+    min-height: 31px;
+    line-height: 1.45;
+  }
+
+  .reader-text.study-mode .word:hover,
+  .reader-text.study-mode .word:focus-visible,
+  .reader-text.study-mode .word.is-selected {
+    background: rgba(216, 111, 47, 0.18);
+    border-color: rgba(216, 111, 47, 0.55);
+    color: #f1c3a7;
   }
 
   .translation-box {

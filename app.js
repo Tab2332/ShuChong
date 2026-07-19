@@ -5,6 +5,7 @@ const state = {
   activeTab: "read",
   mobileView: "library",
   selectedText: "",
+  selectedWordIds: new Set(),
   fontSize: Number(localStorage.getItem("reader.fontSize") || 20),
   favorites: JSON.parse(localStorage.getItem("reader.favorites") || "[]"),
   translations: JSON.parse(localStorage.getItem("reader.translations") || "{}"),
@@ -120,6 +121,8 @@ async function openBook(bookId) {
     ...meta,
     data,
   };
+  state.selectedText = "";
+  state.selectedWordIds.clear();
   state.mobileView = "reader";
   if (isMobile() && !["read", "study"].includes(state.activeTab)) {
     state.activeTab = "read";
@@ -156,7 +159,7 @@ function renderReader() {
   const paragraphs = splitParagraphs(text);
   const content =
     state.activeTab === "study"
-      ? paragraphs.map((para) => `<p class="para">${wrapWords(para)}</p>`).join("")
+      ? paragraphs.map((para, index) => `<p class="para">${wrapWords(para, index)}</p>`).join("")
       : paragraphs.map((para) => `<p class="para">${escapeHtml(para)}</p>`).join("");
 
   els.readerText.classList.toggle("study-mode", state.activeTab === "study");
@@ -259,8 +262,22 @@ function splitLongParagraph(text) {
   return paragraphs;
 }
 
-function wrapWords(text) {
-  return escapeHtml(text).replace(/([A-Za-z][A-Za-z'-]*)/g, '<span class="word">$1</span>');
+function wrapWords(text, paragraphIndex) {
+  const pattern = /[A-Za-z][A-Za-z'-]*/g;
+  let html = "";
+  let lastIndex = 0;
+  let wordIndex = 0;
+
+  for (const match of text.matchAll(pattern)) {
+    const word = match[0];
+    const wordId = `${paragraphIndex}:${wordIndex}`;
+    html += escapeHtml(text.slice(lastIndex, match.index));
+    html += `<span class="word ${state.selectedWordIds.has(wordId) ? "is-selected" : ""}" data-word="${escapeHtml(word)}" data-word-id="${wordId}" role="button" tabindex="0">${escapeHtml(word)}</span>`;
+    lastIndex = match.index + word.length;
+    wordIndex += 1;
+  }
+
+  return html + escapeHtml(text.slice(lastIndex));
 }
 
 function updateStats() {
@@ -326,6 +343,7 @@ function setMobileDestination(destination) {
     }
   }
   els.selectionMenu.hidden = true;
+  clearWordSelection();
   renderActiveTab();
   updateMobileShell();
   window.scrollTo({ top: 0 });
@@ -428,10 +446,53 @@ function updateSelectionMenu() {
   const range = selection.getRangeAt(0);
   const rect = range.getBoundingClientRect();
   state.selectedText = text.slice(0, 240);
+  clearWordSelection();
   els.selectionPreview.textContent = state.selectedText;
   els.selectionMenu.hidden = false;
   els.selectionMenu.style.left = `${Math.min(window.innerWidth - 372, Math.max(12, rect.left))}px`;
   els.selectionMenu.style.top = `${Math.min(window.innerHeight - 140, Math.max(12, rect.bottom + 10))}px`;
+}
+
+function toggleWordSelection(element) {
+  if (!element || !state.activeBook || state.activeTab !== "study") return;
+  const wordId = element.dataset.wordId;
+  if (!wordId) return;
+
+  if (state.selectedWordIds.has(wordId)) {
+    state.selectedWordIds.delete(wordId);
+  } else {
+    state.selectedWordIds.add(wordId);
+  }
+
+  updateWordSelectionMenu(element);
+}
+
+function updateWordSelectionMenu(anchorElement) {
+  const selectedWords = [];
+  els.readerText.querySelectorAll(".word").forEach((word) => {
+    const selected = state.selectedWordIds.has(word.dataset.wordId);
+    word.classList.toggle("is-selected", selected);
+    if (selected) selectedWords.push(word.dataset.word || word.textContent);
+  });
+
+  state.selectedText = selectedWords.join(" ").slice(0, 240);
+  if (!state.selectedText) {
+    els.selectionMenu.hidden = true;
+    return;
+  }
+
+  els.selectionPreview.textContent = state.selectedText;
+  els.selectionMenu.hidden = false;
+
+  const rect = anchorElement.getBoundingClientRect();
+  const menuWidth = Math.min(360, window.innerWidth - 24);
+  els.selectionMenu.style.left = `${Math.min(window.innerWidth - menuWidth - 12, Math.max(12, rect.left))}px`;
+  els.selectionMenu.style.top = `${Math.min(window.innerHeight - 140, Math.max(12, rect.bottom + 8))}px`;
+}
+
+function clearWordSelection() {
+  state.selectedWordIds.clear();
+  els.readerText.querySelectorAll(".word.is-selected").forEach((word) => word.classList.remove("is-selected"));
 }
 
 function updateProgress() {
@@ -501,6 +562,7 @@ document.querySelector(".tabs").addEventListener("click", (event) => {
   if (!button) return;
   state.activeTab = button.dataset.tab;
   els.selectionMenu.hidden = true;
+  clearWordSelection();
   renderActiveTab();
 });
 
@@ -510,10 +572,27 @@ document.addEventListener("selectionchange", () => {
 });
 
 document.addEventListener("click", (event) => {
-  if (!event.target.closest("#selectionMenu")) {
+  if (!event.target.closest("#selectionMenu") && !event.target.closest(".reader-text .word")) {
     const selected = window.getSelection()?.toString().trim();
     if (!selected) els.selectionMenu.hidden = true;
   }
+});
+
+els.readerText.addEventListener("click", (event) => {
+  const word = event.target.closest(".word");
+  if (!word || state.activeTab !== "study") return;
+  if (window.getSelection()?.toString().trim()) return;
+  event.preventDefault();
+  event.stopPropagation();
+  toggleWordSelection(word);
+});
+
+els.readerText.addEventListener("keydown", (event) => {
+  if (!["Enter", " "].includes(event.key)) return;
+  const word = event.target.closest(".word");
+  if (!word || state.activeTab !== "study") return;
+  event.preventDefault();
+  toggleWordSelection(word);
 });
 
 els.translateBtn.addEventListener("click", translateSelectedText);
